@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تحدي الألغاز الخماسي المستويات 🏆🧸</title>
+    <style>
+        :root {
+            --primary: #4a148c;
+            --p1-color: #0288d1;
+            --p2-color: #f57c00;
+            --bg-gradient: linear-gradient(135deg, #0f021f 0%, #3b0d7a 100%);
+            --card-bg: rgba(255, 255, 255, 0.98);
+            --text-color: #263238;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: var(--bg-gradient);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: var(--text-color);
+            padding: 10px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+            background: var(--card-bg);
+            padding: 25px;
+            border-radius: 24px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.6);
+            text-align: center;
+            position: relative;
+        }
+
+        h1 { color: var(--primary); margin-bottom: 15px; font-size: 1.8rem; }
+        p { margin-bottom: 20px; font-size: 1.1rem; line-height: 1.6; color: #546e7a; }
+
+        .btn {
+            background: #6a1b9a;
+            color: white;
+            border: none;
+            padding: 14px 40px;
+            font-size: 1.2rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: transform 0.2s, background 0.2s;
+            font-weight: bold;
+            box-shadow: 0 5px 15px rgba(106, 27, 154, 0.4);
+        }
+
+        .btn:hover { transform: scale(1.05); background: #4a148c; }
+        .btn:disabled { background: #b0bec5; cursor: not-allowed; box-shadow: none; }
+
+        .screen { display: none; }
+        .active { display: block; animation: fadeIn 0.4s ease-out; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        /* المؤقت والمستويات */
+        .status-ribbon {
+            display: flex;
+            justify-content: space-between;
+            align-content: center;
+            background: #eceff1;
+            padding: 10px 15px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+
+        .timer-box {
+            color: #d32f2f;
+            font-size: 1.2rem;
+            animation: pulse 1s infinite alternate;
+        }
+
+        @keyframes pulse {
+            from { opacity: 1; } to { opacity: 0.7; }
+        }
+
+        .level-badge { background: #37474f; color: white; padding: 3px 12px; border-radius: 20px; }
+
+        .scoreboard {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 15px;
+        }
+
+        .player-score {
+            font-size: 1.1rem;
+            font-weight: bold;
+            padding: 8px 20px;
+            border-radius: 8px;
+            min-width: 130px;
+        }
+        .p1-box { color: white; background: var(--p1-color); }
+        .p2-box { color: white; background: var(--p2-color); }
+
+        /* ساحة الدباديب المشجعة */
+        .bears-arena {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 15px 0;
+            padding: 12px;
+            background: #f8f9fa;
+            border-radius: 15px;
+            border: 1px solid #e0e0e0;
+        }
+
+        .bear-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 120px;
+            font-size: 3.5rem;
+            transition: all 0.3s;
+            user-select: none;
+        }
+
+        .bear-label { font-size: 0.85rem; font-weight: bold; margin-top: 5px; }
+
+        /* حركات الأنيميشن التفاعلية للدباديب */
+        .jump-happy { animation: jumpAnim 0.4s ease infinite alternate; }
+        @keyframes jumpAnim { 0% { transform: translateY(0); } 100% { transform: translateY(-30px) scale(1.15); } }
+
+        .sad-shake { animation: shakeAnim 0.4s ease infinite; }
+        @keyframes shakeAnim { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-6px) rotate(-3deg); } 75% { transform: translateX(6px) rotate(3deg); } }
+
+        .q-image { width: 100%; max-height: 160px; object-fit: contain; border-radius: 12px; margin: 10px 0; background: #f5f5f5; }
+
+        .game-zone { display: flex; flex-direction: column; gap: 15px; margin-top: 15px; }
+        .player-section { padding: 15px; border-radius: 15px; border: 2px dashed; position: relative; }
+        .p1-section { border-color: var(--p1-color); background: rgba(2, 136, 209, 0.02); }
+        .p2-section { border-color: var(--p2-color); background: rgba(245, 124, 0, 0.02); }
+
+        .section-title { font-size: 0.95rem; font-weight: bold; margin-bottom: 10px; }
+        .p1-title { color: var(--p1-color); }
+        .p2-title { color: var(--p2-color); }
+
+        .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+        .option-btn {
+            background: white;
+            padding: 12px 5px;
+            border: 2px solid #cfd8dc;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            font-weight: bold;
+            transition: all 0.15s;
+        }
+
+        .option-btn.selected-p1 { background: #b3e5fc !important; border-color: var(--p1-color) !important; }
+        .option-btn.selected-p2 { background: #ffe0b2 !important; border-color: var(--p2-color) !important; }
+
+        .player-status { font-size: 0.9rem; font-weight: bold; margin-top: 8px; min-height: 20px; }
+
+        .action-zone { margin-top: 20px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+
+        .progress-bar { width: 100%; height: 6px; background: #e0e0e0; border-radius: 5px; overflow: hidden; }
+        .progress-fill { height: 100%; background: #6a1b9a; width: 0%; transition: width 0.3s; }
+
+        @media (max-width: 600px) {
+            .options-grid { grid-template-columns: 1fr; }
+            h1 { font-size: 1.4rem; }
+            .container { padding: 15px; }
+        }
+    </style>
+</head>
+<body>
+
+    <audio id="sound-correct" src="https://assets.mixkit.co/active_storage/sfx/2870/2870-84.wav" preload="auto"></audio>
+    <audio id="sound-wrong" src="https://assets.mixkit.co/active_storage/sfx/2869/2869-84.wav" preload="auto"></audio>
+    <audio id="sound-win" src="https://assets.mixkit.co/active_storage/sfx/1435/1435-84.wav" preload="auto"></audio>
+
+    <div class="container">
+        
+        <div id="screen-welcome" class="screen active">
+            <h1>مسابقة العباقرة والدببة الخماسية المستويات 👥🧸</h1>
+            <p>مرحباً بكم في النسخة الاحترافية! اللعبة تتكون من **5 مستويات متدرجة الصعوبة**. يمكن للاعبين الاختيار معاً وضغط زر التحكيم قبل انتهاء الوقت!</p>
+            <button class="btn" onclick="nextScreen('screen-welcome', 'screen-ready')">ابدأ الرحلة</button>
+        </div>
+
+        <div id="screen-ready" class="screen">
+            <h1>جاهزان لتكتشفا ذكاءكما؟ ✨</h1>
+            <p style="text-align: right; padding: 0 10px; font-size: 1rem;">
+                ⏱️ **وقت السؤال:** دقيقتان كاملتان لتأكيد الخيارات الحسابية والذهنية.<br>
+                ⌨️ **التحكم بالكمبيوتر:** اللاعب 1 (W,A,S,D) | اللاعب 2 (الأسهم الأربعة).<br>
+                🤝 **نظام الإجابة المستقلة:** يختار كل لاعب إجابته بحرية، ثم يتم الضغط على زر "انتهت الإجابة" لمعرفة التحكيم النهائي للدباديب!
+            </p>
+            <button class="btn" onclick="startGame()">انطلقوا الآن!</button>
+        </div>
+
+        <div id="screen-game" class="screen">
+            <div class="status-ribbon">
+                <div class="level-badge" id="level-display">المستوى: 1 / 5</div>
+                <div class="timer-box" id="timer-display">الوقت المتبقي: 02:00</div>
+            </div>
+
+            <div class="scoreboard">
+                <div class="player-score p1-box" id="p1-score-txt">اللاعب 1: 0 ن</div>
+                <div class="player-score p2-box" id="p2-score-txt">اللاعب 2: 0 ن</div>
+            </div>
+
+            <div class="bears-arena">
+                <div class="bear-container" id="bear-p1">
+                    <span id="bear-p1-emoji">Koala🐨</span>
+                    <div class="bear-label" style="color:var(--p1-color)">دبدوب لاعب 1</div>
+                </div>
+                <div id="feedback-text" style="font-weight: bold; font-size: 1.1rem; flex-grow: 1; max-width: 50%;">اضغطوا على الإجابات ثم زر التحكيم!</div>
+                <div class="bear-container" id="bear-p2">
+                    <span id="bear-p2-emoji">Teddy🧸</span>
+                    <div class="bear-label" style="color:var(--p2-color)">دبدوب لاعب 2</div>
+                </div>
+            </div>
+
+            <h2 id="question-text" style="font-size: 1.25rem; margin-bottom: 5px;">نص اللغز</h2>
+            <img id="question-image" class="q-image" src="" alt="صورة اللغز" style="display: none;">
+
+            <div class="game-zone">
+                <div class="player-section p1-section">
+                    <div class="section-title p1-title">منطقة [ اللاعب 1 ] 🔵 (W, A, S, D)</div>
+                    <div class="options-grid" id="p1-options"></div>
+                    <div class="player-status" id="p1-status-msg" style="color:var(--p1-color)">لم يختر بعد...</div>
+                </div>
+
+                <div class="player-section p2-section">
+                    <div class="section-title p2-title">منطقة [ اللاعب 2 ] 🟠 (الأسهم)</div>
+                    <div class="options-grid" id="p2-options"></div>
+                    <div class="player-status" id="p2-status-msg" style="color:var(--p2-color)">لم يختر بعد...</div>
+                </div>
+            </div>
+            
+            <div class="action-zone">
+                <button class="btn" id="submit-btn" onclick="evaluateAnswers()" style="background:#2e7d32" disabled>انتهت الإجابة.. جاوبني! 🚀</button>
+                <div class="progress-bar">
+                    <div id="progress-fill" class="progress-fill"></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="screen-result" class="screen">
+            <h1>نهاية المسابقة الكبرى! 🏆</h1>
+            <p id="winner-text" style="font-size: 1.6rem; font-weight: bold; color: #2e7d32; margin-bottom: 10px;"></p>
+            <p id="final-summary" style="font-size: 1.2rem; margin-bottom: 25px;"></p>
+            <button class="btn" onclick="resetGame()">لعب مجدداً 🔄</button>
+        </div>
+
+    </div>
+
+    <script>
+        // الألغاز العشرة مقسمة بـ 5 مستويات علمية تفاعلية متدرجة (لغزين لكل مستوى)
+        const questions = [
+            // المستوى 1
+            { level: 1, question: "المستوى 1: شيء يحك رأسه كي يشتعل ويفيدك في الإضاءة؟", image: "", options: ["عود الثقاب", "الشمعة", "القلم", "المصباح"], answer: "عود الثقاب" },
+            { level: 1, question: "المستوى 1: كم عدد المثلثات المرصودة هندسياً هنا؟", image: "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=500&auto=format&fit=crop", options: ["5 مثلثات", "9 مثلثات", "12 مثلثاً", "15 مثلثاً"], answer: "12 مثلثاً" },
+            // المستوى 2
+            { level: 2, question: "المستوى 2: يتحرك بلا أرجل ويسكب الدموع بلا أعين؟", image: "", options: ["السحاب", "الرياح", "السمك", "الوقت"], answer: "السحاب" },
+            { level: 2, question: "المستوى 2: أكمل النمط البصري المتضاعف التالي: 2، 4 splinter، 8، 16، ؟", image: "https://images.unsplash.com/photo-1509228468518-180dd4864904?w=500&auto=format&fit=crop", options: ["20", "24", "32", "40"], answer: "32" },
+            // المستوى 3
+            { level: 3, question: "المستوى 3: يملك أسناناً وفيرة في الهيكل ولكنه يعجز عن العض؟", image: "", options: ["المشط", "المنشار", "المفتاح", "المقص"], answer: "المشط" },
+            { level: 3, question: "المستوى 3: علمياً، إذا امتزج الضوء الأحمر والضوء الأخضر، فما اللون الناتج؟", image: "https://images.unsplash.com/photo-1513151233558-d860c5398176?w=500&auto=format&fit=crop", options: ["أزرق", "أصفر", "بنفسجي", "أبيض"], answer: "أصفر" },
+            // المستوى 4
+            { level: 4, question: "المستوى 4: خمسة أشقاء في غرفة: أحمد يقرأ، خالد يلعب الشطرنج، علي يطبخ، سامي ينظف. ماذا يفعل الخامس؟", image: "", options: ["يلعب الشطرنج مع خالد", "يساعد علي", "يشاهد التلفاز", "ينام بسلام"], answer: "يلعب الشطرنج مع خالد" },
+            { level: 4, question: "المستوى 4: في نشاط كتل الميزان المرفق: أي الأشكال يمثل الوزن الأثقل؟", image: "https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=500&auto=format&fit=crop", options: ["المربع الأزرق", "الدائرة الحمراء", "المثلث الأصفر", "الجميع متساوٍ"], answer: "الدائرة الحمراء" },
+            // المستوى 5
+            { level: 5, question: "المستوى 5: كائن يتحدث بجميع لغات الأرض المتاحة، ولكنه مجرد صدى لا يملك لساناً؟", image: "", options: ["صدى الصوت", "الكتاب", "المرآة", "الهاتف الذكي"], answer: "صدى الصوت" },
+            { level: 5, question: "المستوى 5: توازن جبري وحسابي: إذا كانت قيمة المعادلة $3x = 15$، فما قيمة المعامل $x$؟", image: "", options: ["3", "5", "10", "15"], answer: "5" }
+        ];
+
+        let currentQuestionIndex = 0;
+        let p1Score = 0;
+        let p2Score = 0;
+        
+        let p1Selected = null;
+        let p2Selected = null;
+        let canChoose = true;
+        
+        let countdownTimer = null;
+        let timeLeft = 120; // دقيقتان بالثواني
+
+        const p1Keys = ['w', 'a', 's', 'd'];
+        const p2Keys = ['ArrowUp', 'ArrowRight', 'ArrowDown', 'ArrowLeft'];
+
+        function nextScreen(currentId, nextId) {
+            document.getElementById(currentId).classList.remove('active');
+            document.getElementById(nextId).classList.add('active');
+        }
+
+        function startGame() {
+            nextScreen('screen-ready', 'screen-game');
+            currentQuestionIndex = 0;
+            p1Score = 0;
+            p2Score = 0;
+            updateScoreboard();
+            showQuestion();
+        }
+
+        function updateScoreboard() {
+            document.getElementById('p1-score-txt').innerText = `اللاعب 1: ${p1Score} ن`;
+            document.getElementById('p2-score-txt').innerText = `اللاعب 2: ${p2Score} ن`;
+        }
+
+        function startTimer() {
+            clearInterval(countdownTimer);
+            timeLeft = 120; // إعادة الضبط لدقيقتين
+            updateTimerDisplay();
+            
+            countdownTimer = setInterval(() => {
+                timeLeft--;
+                updateTimerDisplay();
+                if (timeLeft <= 0) {
+                    clearInterval(countdownTimer);
+                    evaluateAnswers(); // انتهاء الوقت يجبر النظام على التحكيم التلقائي
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const minutes = Math.floor(timeLeft / 60).toString().padStart(2, '0');
+            const seconds = (timeLeft % 60).toString().padStart(2, '0');
+            document.getElementById('timer-display').innerText = `الوقت المتبقي: ${minutes}:${seconds}`;
+        }
+
+        function showQuestion() {
+            canChoose = true;
+            p1Selected = null;
+            p2Selected = null;
+            document.getElementById('submit-btn').disabled = true;
+            document.getElementById('p1-status-msg').innerText = "لم يختر بعد...";
+            document.getElementById('p2-status-msg').innerText = "لم يختر بعد...";
+            document.getElementById('feedback-text').innerText = "اضغطوا على الإجابات ثم زر التحكيم!";
+            
+            resetBearEffects();
+
+            const qData = questions[currentQuestionIndex];
+            document.getElementById('level-display').innerText = `المستوى: ${qData.level} / 5`;
+            document.getElementById('question-text').innerText = qData.question;
+            
+            const imgElement = document.getElementById('question-image');
+            if (qData.image) {
+                imgElement.src = qData.image;
+                imgElement.style.display = "block";
+            } else {
+                imgElement.style.display = "none";
+            }
+
+            generateOptions(qData.options, 'p1-options', 1);
+            generateOptions(qData.options, 'p2-options', 2);
+
+            const progressPercent = (currentQuestionIndex / questions.length) * 100;
+            document.getElementById('progress-fill').style.width = `${progressPercent}%`;
+            
+            startTimer();
+        }
+
+        function generateOptions(optionsArr, containerId, playerNum) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = "";
+            optionsArr.forEach((opt, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.id = `p${playerNum}-opt-${index}`;
+                btn.innerText = opt;
+                btn.onclick = () => selectOption(index, playerNum);
+                container.appendChild(btn);
+            });
+        }
+
+        function selectOption(index, playerNum) {
+            if (!canChoose) return;
+
+            const optionsArr = questions[currentQuestionIndex].options;
+            
+            if (playerNum === 1) {
+                p1Selected = optionsArr[index];
+                document.getElementById('p1-status-msg').innerText = "✅ تم تحديد الاختيار!";
+                // تمييز الزر المختار بصرياً
+                for(let i=0; i<4; i++) document.getElementById(`p1-opt-${i}`).classList.remove('selected-p1');
+                document.getElementById(`p1-opt-${index}`).classList.add('selected-p1');
+            } else {
+                p2Selected = optionsArr[index];
+                document.getElementById('p2-status-msg').innerText = "✅ تم تحديد الاختيار!";
+                for(let i=0; i<4; i++) document.getElementById(`p2-opt-${i}`).classList.remove('selected-p2');
+                document.getElementById(`p2-opt-${index}`).classList.add('selected-p2');
+            }
+
+            // تفعيل زر انتهت الإجابة إذا قام اللاعبان بالاختيار معاً أو إذا انتهى الوقت
+            if (p1Selected !== null && p2Selected !== null) {
+                document.getElementById('submit-btn').disabled = false;
+            }
+        }
+
+        function evaluateAnswers() {
+            clearInterval(countdownTimer);
+            canChoose = false;
+            document.getElementById('submit-btn').disabled = true;
+
+            const correctAnswer = questions[currentQuestionIndex].answer;
+            const feedbackText = document.getElementById('feedback-text');
+            
+            const bear1 = document.getElementById('bear-p1');
+            const bear2 = document.getElementById('bear-p2');
+            const bear1Emoji = document.getElementById('bear-p1-emoji');
+            const bear2Emoji = document.getElementById('bear-p2-emoji');
+
+            const isP1Correct = (p1Selected === correctAnswer);
+            const isP2Correct = (p2Selected === correctAnswer);
+
+            // كشف الإجابات وتلوينها النهائي
+            colorFinalAnswers(correctAnswer);
+
+            if (isP1Correct && isP2Correct) {
+                document.getElementById('sound-correct').play();
+                p1Score++; p2Score++;
+                feedbackText.innerText = "🎉 رائع!! اللاعبان إجابتهما صحيحة والدباديب سعيدة!";
+                
+                bear1.classList.add('jump-happy'); bear1Emoji.innerText = "🐨🕺";
+                bear2.classList.add('jump-happy'); bear2Emoji.innerText = "🧸🕺";
+            } 
+            else if (isP1Correct && !isP2Correct) {
+                document.getElementById('sound-correct').play();
+                p1Score++;
+                feedbackText.innerText = `🔵 لاعب 1 صح! لاعب 2 غلط. الحل: [ ${correctAnswer} ]`;
+                
+                bear1.classList.add('jump-happy'); bear1Emoji.innerText = "🐨🕺";
+                bear2.classList.add('sad-shake'); bear2Emoji.innerText = "😭";
+            } 
+            else if (!isP1Correct && isP2Correct) {
+                document.getElementById('sound-correct').play();
+                p2Score++;
+                feedbackText.innerText = `🟠 لاعب 2 صح! لاعب 1 غلط. الحل: [ ${correctAnswer} ]`;
+                
+                bear2.classList.add('jump-happy'); bear2Emoji.innerText = "🧸🕺";
+                bear1.classList.add('sad-shake'); bear1Emoji.innerText = "😭";
+            } 
+            else {
+                document.getElementById('sound-wrong').play();
+                feedbackText.innerText = `❌ كلاهما أخطأ! الحل الصحيح هو: [ ${correctAnswer} ]`;
+                bear1.classList.add('sad-shake'); bear1Emoji.innerText = "😰";
+                bear2.classList.add('sad-shake'); bear2Emoji.innerText = "😰";
+            }
+
+            updateScoreboard();
+
+            setTimeout(() => {
+                currentQuestionIndex++;
+                if (currentQuestionIndex < questions.length) {
+                    showQuestion();
+                } else {
+                    endGame();
+                }
+            }, 3000); // 3 ثواني للاستمتاع بردة فعل الدباديب والتحكيم
+        }
+
+        function colorFinalAnswers(correctAnswer) {
+            const optionsArr = questions[currentQuestionIndex].options;
+            optionsArr.forEach((opt, index) => {
+                const btn1 = document.getElementById(`p1-opt-${index}`);
+                const btn2 = document.getElementById(`p2-opt-${index}`);
+                
+                if (opt === correctAnswer) {
+                    if(btn1) btn1.style.background = "#a5d6a7";
+                    if(btn2) btn2.style.background = "#a5d6a7";
+                } else {
+                    if (p1Selected === opt) btn1.style.background = "#ef9a9a";
+                    if (p2Selected === opt) btn2.style.background = "#ef9a9a";
+                }
+            });
+        }
+
+        function resetBearEffects() {
+            const bear1 = document.getElementById('bear-p1');
+            const bear2 = document.getElementById('bear-p2');
+            bear1.className = "bear-container";
+            bear2.className = "bear-container";
+            document.getElementById('bear-p1-emoji').innerText = "🐨";
+            document.getElementById('bear-p2-emoji').innerText = "🧸";
+        }
+
+        window.addEventListener('keydown', (e) => {
+            if (!canChoose) return;
+            const p1Index = p1Keys.indexOf(e.key.toLowerCase());
+            if (p1Index !== -1) selectOption(p1Index, 1);
+
+            const p2Index = p2Keys.indexOf(e.key);
+            if (p2Index !== -1) selectOption(p2Index, 2);
+        });
+
+        function endGame() {
+            clearInterval(countdownTimer);
+            document.getElementById('sound-win').play();
+            nextScreen('screen-game', 'screen-result');
+            document.getElementById('progress-fill').style.width = `100%`;
+            
+            const winnerText = document.getElementById('winner-text');
+            const finalSummary = document.getElementById('final-summary');
+            
+            finalSummary.innerText = `النتيجة الموثقة عبر الخمس مستويات: لاعب 1 (${p1Score} نقاط) ضد لاعب 2 (${p2Score} نقاط).`;
+            
+            if (p1Score > p2Score) {
+                winnerText.innerText = "🏆 مبروك الفوز الساحق للاعب الأول ودبدوبه الأزرق 🐨!";
+            } else if (p2Score > p1Score) {
+                winnerText.innerText = "🏆 مبروك الفوز الساحق للاعب الثاني ودبدوبه الذهبي 🧸!";
+            } else {
+                winnerText.innerText = "🤝 تعادل تاريخي مذهل في الذكاء الخماسي!";
+            }
+        }
+
+        function resetGame() {
+            nextScreen('screen-result', 'screen-welcome');
+        }
+    </script>
+</body>
+</html>
